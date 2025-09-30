@@ -33,6 +33,20 @@ final class AnimalsController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            // Gestion de l'upload d'image
+            $imageFile = $form->get('imageFile')->getData();
+            if ($imageFile) {
+                $originalFilename = pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME);
+                $newFilename = time().'-'.$originalFilename.'.'.$imageFile->guessExtension();
+                
+                // Définir le dossier d'upload
+                $uploadDir = $this->getParameter('kernel.project_dir').'/public/images';
+                
+                // Déplacer le fichier
+                $imageFile->move($uploadDir, $newFilename);
+                $animal->setImage($newFilename);
+            }
+
             $entityManager->persist($animal);
             $entityManager->flush();
 

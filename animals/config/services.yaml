@@ -4,7 +4,8 @@
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
-
+    animal_dir: '%kernel.project_dir%/public/images/animals'
+    
 services:
     # default configuration for services in *this* file
     _defaults:
@@ -19,6 +20,20 @@ services:
             - '../src/DependencyInjection/'
             - '../src/Entity/'
             - '../src/Kernel.php'
+
+    # Configuration pour l'autocomplétion
+    App\Controller\:
+        resource: '../src/Controller/'
+        tags: ['controller.service_arguments']
+        public: true
+
+    App\Form\:
+        resource: '../src/Form/'
+        tags: ['form.type']
+
+    App\Repository\:
+        resource: '../src/Repository/'
+        tags: ['doctrine.repository_service']
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

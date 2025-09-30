@@ -3,40 +3,62 @@
 {% block title %}Animal - {{ animal.Name }}{% endblock %}
 
 {% block body %}
-    <h1>{{ animal.Name }}</h1>
-    
-    <div class="animal-info">
-        <p><strong>Type :</strong> {{ animal.Type.Type }}</p>
-        {% if animal.image %}
-            <img src="{{ asset('images/' ~ animal.image) }}" alt="{{ animal.Name }}" style="max-width: 300px;">
-        {% endif %}
-    </div>
-
-    <h2>Commentaires</h2>
-    
-    <!-- Formulaire pour ajouter un commentaire -->
-    <div class="comment-form">
-        <h3>Ajouter un commentaire</h3>
-        {{ form_start(form) }}
-            {{ form_widget(form) }}
-            <button type="submit" class="btn btn-primary">Ajouter le commentaire</button>
-        {{ form_end(form) }}
-    </div>
-
-    <!-- Liste des commentaires existants -->
-    <div class="comments-list">
-        {% for comment in animal.comments %}
-            <div class="comment">
-                <p><strong>{{ comment.author }} auteur du commentaire:</strong></p>
-                <p>{{ comment.content }} commentaire</p>
+<div class="container">
+    <div class="animal-card">
+        <div class="animal-info">
+            {% if animal.image %}
+                <img src="{{ asset('images/' ~ animal.image) }}" alt="{{ animal.Name }}" class="animal-image">
+            {% endif %}
+            <div class="animal-details">
+                <h1>{{ animal.Name }}</h1>
+                <span class="animal-type">{{ animal.Type.Type }}</span>
             </div>
-        {% else %}
-            <p>Aucun commentaire pour cet animal.</p>
-        {% endfor %}
+        </div>
+
+        <div class="comments-section">
+            <h2>Commentaires</h2>
+            
+            <!-- Formulaire pour ajouter un commentaire -->
+            <div class="comment-form">
+                <h3>Ajouter un commentaire</h3>
+                {{ form_start(form) }}
+                    <div class="form-group">
+                        {{ form_label(form.author) }}
+                        {{ form_widget(form.author, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+                    <div class="form-group">
+                        {{ form_label(form.content) }}
+                        {{ form_widget(form.content, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+                    <button type="submit" class="btn btn-primary">Ajouter le commentaire</button>
+                {{ form_end(form) }}
+            </div>
+
+            <!-- Liste des commentaires existants -->
+            <div class="comments-list">
+                {% for comment in animal.comments %}
+                    <div class="comment">
+                        <div class="comment-header">
+                            <p><strong>{{ comment.author }} :</strong></p>
+                            <form method="post" action="{{ path('app_comment_delete', {'id': comment.id}) }}" style="display: inline;">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ comment.id) }}">
+                                <button type="submit" class="btn-delete" onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce commentaire ?')">🗑️</button>
+                            </form>
+                        </div>
+                        <p>{{ comment.content }}</p>
+                    </div>
+                {% else %}
+                    <p>Aucun commentaire pour cet animal.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="{{ path('app_animals_index') }}" class="btn btn-secondary">Retour à la liste</a>
+            <a href="{{ path('app_animals_edit', {'id': animal.id}) }}" class="btn btn-secondary">Modifier</a>
+        </div>
+
+        {{ include('animals/_delete_form.html.twig') }}
     </div>
-
-    <a href="{{ path('app_animals_index') }}">Retour à la liste</a>
-    <a href="{{ path('app_animals_edit', {'id': animal.id}) }}">Modifier</a>
-
-    {{ include('animals/_delete_form.html.twig') }}
+</div>
 {% endblock %}

@@ -3,35 +3,36 @@
 {% block title %}Animals index{% endblock %}
 
 {% block body %}
-    <h1>Animals index</h1>
+<div class="container">
+    <div class="header">
+        <h1>🐾 Mes Animaux 🐾</h1>
+        <p>Découvrez et partagez vos animaux préférés</p>
+    </div>
 
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Id</th>
-                <th>Name</th>
-                <th>Image</th>
-                <th>actions</th>
-            </tr>
-        </thead>
-        <tbody>
+    <div class="animals-grid">
         {% for animal in animals %}
-            <tr>
-                <td>{{ animal.id }}</td>
-                <td>{{ animal.Name }}</td>
-                <td>{{ animal.image }}</td>
-                <td>
-                    <a href="{{ path('app_animals_show', {'id': animal.id}) }}">show</a>
-                    <a href="{{ path('app_animals_edit', {'id': animal.id}) }}">edit</a>
-                </td>
-            </tr>
+            <div class="animal-card">
+                <div class="animal-info">
+                    {% if animal.image %}
+                        <img src="{{ asset('images/' ~ animal.image) }}" alt="{{ animal.Name }}" class="animal-image">
+                    {% endif %}
+                    <div class="animal-details">
+                        <h2>{{ animal.Name }}</h2>
+                        <span class="animal-type">{{ animal.Type.Type }}</span>
+                    </div>
+                </div>
+                <div class="animal-actions">
+                    <a href="{{ path('app_animals_show', {'id': animal.id}) }}" class="btn btn-primary">Commenter/Voir</a>
+                    <a href="{{ path('app_animals_edit', {'id': animal.id}) }}" class="btn btn-secondary">Modifier</a>
+                </div>
+            </div>
         {% else %}
-            <tr>
-                <td colspan="4">no records found</td>
-            </tr>
+            <div class="animal-card" style="text-align: center;">
+                <h2>Aucun animal trouvé</h2>
+                <p>Commencez par ajouter votre premier animal !</p>
+            </div>
         {% endfor %}
-        </tbody>
-    </table>
+    </div>
 
-    <a href="{{ path('app_animals_new') }}">Create new</a>
+</div>
 {% endblock %}

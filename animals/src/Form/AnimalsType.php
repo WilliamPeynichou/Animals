@@ -8,6 +8,7 @@ use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
 
 class AnimalsType extends AbstractType
 {
@@ -15,7 +16,13 @@ class AnimalsType extends AbstractType
     {
         $builder
             ->add('Name')
-            ->add('image')
+
+            ->add('imageFile', FileType::class, [
+                'label' => 'Image de l\'animal',
+                'mapped' => false,
+                'required' => false,
+                'attr' => ['accept' => 'image/*']
+            ])
             ->add('Type', EntityType::class, [
                 'class' => Type::class,
                 'choice_label' => 'type',

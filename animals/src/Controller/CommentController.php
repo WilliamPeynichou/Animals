@@ -72,8 +72,14 @@ final class CommentController extends AbstractController
     public function delete(Request $request, Comment $comment, EntityManagerInterface $entityManager): Response
     {
         if ($this->isCsrfTokenValid('delete'.$comment->getId(), $request->getPayload()->getString('_token'))) {
+            $animal = $comment->getAnimals();
             $entityManager->remove($comment);
             $entityManager->flush();
+            
+            // Rediriger vers la page de l'animal au lieu de la liste des commentaires
+            if ($animal) {
+                return $this->redirectToRoute('app_animals_show', ['id' => $animal->getId()], Response::HTTP_SEE_OTHER);
+            }
         }
 
         return $this->redirectToRoute('app_comment_index', [], Response::HTTP_SEE_OTHER);
