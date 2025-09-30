@@ -3,7 +3,9 @@
 namespace App\Controller;
 
 use App\Entity\Animals;
+use App\Entity\Comment;
 use App\Form\AnimalsType;
+use App\Form\CommentType;
 use App\Repository\AnimalsRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -14,7 +16,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/animals')]
 final class AnimalsController extends AbstractController
 {
-    
+
     #[Route(name: 'app_animals_index', methods: ['GET'])]
     public function index(AnimalsRepository $animalsRepository): Response
     {
@@ -43,13 +45,27 @@ final class AnimalsController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'app_animals_show', methods: ['GET'])]
-    public function show(Animals $animal): Response
-    {
-        return $this->render('animals/show.html.twig', [
-            'animal' => $animal,
-        ]);
+    #[Route('/{id}', name: 'app_animals_show', methods: ['GET', 'POST'])]
+public function show(Request $request, Animals $animal, EntityManagerInterface $entityManager): Response
+{
+    // Créer un nouveau commentaire
+    $comment = new Comment();
+    $form = $this->createForm(CommentType::class, $comment);
+    $form->handleRequest($request);
+
+    if ($form->isSubmitted() && $form->isValid()) {
+        $comment->setAnimals($animal);
+        $entityManager->persist($comment);
+        $entityManager->flush();
+
+        return $this->redirectToRoute('app_animals_show', ['id' => $animal->getId()]);
     }
+
+    return $this->render('animals/show.html.twig', [
+        'animal' => $animal,
+        'form' => $form,
+    ]);
+}
 
     #[Route('/{id}/edit', name: 'app_animals_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Animals $animal, EntityManagerInterface $entityManager): Response

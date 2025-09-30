@@ -16,10 +16,6 @@ class CommentType extends AbstractType
         $builder
             ->add('content')
             ->add('author')
-            ->add('animals', EntityType::class, [
-                'class' => Animals::class,
-                'choice_label' => 'id',
-            ])
         ;
     }
 
