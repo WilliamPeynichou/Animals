@@ -76,7 +76,8 @@ final class CommentController extends AbstractController
             $entityManager->remove($comment);
             $entityManager->flush();
             
-            // Rediriger vers la page de l'animal au lieu de la liste des commentaires
+            // Rediriger vers la page de l'animal
+
             if ($animal) {
                 return $this->redirectToRoute('app_animals_show', ['id' => $animal->getId()], Response::HTTP_SEE_OTHER);
             }
